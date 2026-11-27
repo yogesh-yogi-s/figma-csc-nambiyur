@@ -6,9 +6,8 @@ import {
   BookOpen,
   Check,
   ChevronRight,
-  Code2,
+  Compass,
   ExternalLink,
-  GraduationCap,
   Camera,
   Laptop,
   MapPin,
@@ -22,6 +21,7 @@ import {
   X,
 } from 'lucide-react'
 import { AnimatePresence, motion, useInView } from 'motion/react'
+import { Link } from 'react-router'
 
 type Course = {
   code: string
@@ -32,7 +32,7 @@ type Course = {
   skills: string[]
 }
 
-const courses: Course[] = [
+export const courses: Course[] = [
   { code: 'DCA · Tally', title: 'Diploma in Computer Application', duration: '6 Months', category: 'Accounting & Tally', description: 'Accounting and office automation for the needs of modern organisations.', skills: ['MS Office', 'TallyPrime', 'Accounting'] },
   { code: 'DCA · Programming', title: 'Diploma in Computer Application', duration: '6 Months', category: 'Programming & IT', description: 'A practical entry into programming and object-oriented application development.', skills: ['C++', 'Python', 'MS Office'] },
   { code: 'ADAD', title: 'Advanced Diploma in AI & Data Science', duration: '4 Months', category: 'Data & AI', description: 'Future-ready foundations in artificial intelligence and data science.', skills: ['AI', 'Data Science', 'Analytics'] },
@@ -75,7 +75,7 @@ const testimonials = [
   },
 ]
 
-const categories = ['All', 'Programming & IT', 'Full Stack', 'Data & AI', 'Accounting & Tally', 'Office & Design']
+export const categories = ['All', 'Programming & IT', 'Full Stack', 'Data & AI', 'Accounting & Tally', 'Office & Design']
 
 function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
   return (
@@ -120,11 +120,10 @@ function Metric({ value, label, suffix = '' }: { value: number; label: string; s
   )
 }
 
-export default function App() {
-  const [activeCategory, setActiveCategory] = useState('All')
+export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [submitted, setSubmitted] = useState(false)
-  const filtered = activeCategory === 'All' ? courses : courses.filter((course) => course.category === activeCategory)
+  const featuredCourses = courses.filter((course) => ['HDFD', 'ADCA', 'CCA · TallyPrime'].includes(course.code))
 
   function submitCounseling(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -144,7 +143,7 @@ export default function App() {
           </a>
           <div className="nav-links">
             <a href="#story">Story</a>
-            <a href="#programs">Programs</a>
+            <Link to="/courses">Programs</Link>
             <a href="#journey">Journey</a>
             <a href="#contact">Contact</a>
           </div>
@@ -158,9 +157,10 @@ export default function App() {
         <AnimatePresence>
           {menuOpen && (
             <motion.div className="mobile-menu" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
-              {['Story', 'Programs', 'Journey', 'Contact'].map((item) => (
-                <a key={item} onClick={() => setMenuOpen(false)} href={`#${item.toLowerCase()}`}>{item}<ChevronRight size={17} /></a>
-              ))}
+              <a onClick={() => setMenuOpen(false)} href="#story">Story<ChevronRight size={17} /></a>
+              <Link onClick={() => setMenuOpen(false)} to="/courses">Programs<ChevronRight size={17} /></Link>
+              <a onClick={() => setMenuOpen(false)} href="#journey">Journey<ChevronRight size={17} /></a>
+              <a onClick={() => setMenuOpen(false)} href="#contact">Contact<ChevronRight size={17} /></a>
             </motion.div>
           )}
         </AnimatePresence>
@@ -238,26 +238,22 @@ export default function App() {
         <div className="container">
           <Reveal className="section-head">
             <div><p className="section-index">03 / The craft</p><h2>Choose your<br />way forward.</h2></div>
-            <p>Every program from the CSC Nambiyur catalog, reorganized around the future you want to build.</p>
+            <p>Three standout pathways to begin exploring. The complete catalog now lives in a focused course finder, built for easy comparison.</p>
           </Reveal>
-          <div className="filters" role="tablist" aria-label="Course categories">
-            {categories.map((category) => (
-              <button key={category} className={activeCategory === category ? 'active' : ''} onClick={() => setActiveCategory(category)}>
-                {category}
-              </button>
-            ))}
-          </div>
-          <motion.div className="course-grid" layout>
-            <AnimatePresence mode="popLayout">
-              {filtered.map((course, index) => (
+          <div className="featured-course-stage">
+            <div className="featured-track" aria-hidden="true">
+              <span>Featured pathways</span><i /><span>Practical learning</span><i /><span>Career-ready skills</span>
+            </div>
+            <div className="featured-course-grid">
+              {featuredCourses.map((course, index) => (
                 <motion.article
-                  layout
-                  className={`course-card ${index === 0 && activeCategory === 'All' ? 'featured' : ''}`}
+                  className="course-card"
                   key={course.code}
-                  initial={{ opacity: 0, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.97 }}
-                  transition={{ duration: 0.35 }}
+                  initial={{ opacity: 0, y: 38, rotate: index === 1 ? 0 : index === 0 ? -1.5 : 1.5 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-80px' }}
+                  transition={{ duration: .7, delay: index * .12, ease: [0.22, 1, 0.36, 1] }}
+                  whileHover={{ y: -10, rotate: 0, transition: { duration: .25 } }}
                 >
                   <div className="course-meta"><span>{course.code}</span><i>{course.duration}</i></div>
                   <div>
@@ -268,8 +264,15 @@ export default function App() {
                   <div className="skill-row">{course.skills.map((skill) => <span key={skill}>{skill}</span>)}</div>
                 </motion.article>
               ))}
-            </AnimatePresence>
-          </motion.div>
+            </div>
+          </div>
+          <Reveal className="course-explorer-link" delay={0.18}>
+            <Link to="/courses">
+              <span className="explorer-icon"><Compass size={24} /></span>
+              <span><small>All 19 programs</small>Open the course explorer</span>
+              <ArrowRight size={22} />
+            </Link>
+          </Reveal>
         </div>
       </section>
 
