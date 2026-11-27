@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useRef, useState } from 'react'
+import { FormEvent, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowRight,
@@ -22,6 +22,8 @@ import {
 } from 'lucide-react'
 import { AnimatePresence, motion, useInView } from 'motion/react'
 import { Link } from 'react-router'
+
+const RobotGuide = lazy(() => import('../components/robot/RobotGuide'))
 
 type Course = {
   code: string
@@ -135,6 +137,7 @@ export default function HomePage() {
 
   return (
     <main>
+      <Suspense fallback={null}><RobotGuide /></Suspense>
       <header className="nav-wrap">
         <nav className="nav-shell">
           <a href="#top" className="brand" aria-label="CSC Nambiyur home">
@@ -166,7 +169,7 @@ export default function HomePage() {
         </AnimatePresence>
       </header>
 
-      <section className="hero" id="top">
+      <section className="hero" id="top" data-robot-section="hero">
         <div className="orbital" aria-hidden="true"><span /><span /></div>
         <div className="hero-grain" />
         <div className="container hero-content">
@@ -188,12 +191,12 @@ export default function HomePage() {
         <a href="#story" className="scroll-cue"><span>Scroll to discover</span><ArrowDown size={16} /></a>
       </section>
 
-      <section className="section tension" id="story">
+      <section className="section tension" id="story" data-robot-section="tension">
         <div className="container">
           <Reveal><p className="section-index">01 / The tension</p></Reveal>
           <div className="tension-grid">
             <Reveal className="tension-title">
-              <h2>Talent is everywhere.<br /><em>Opportunity shouldn’t feel far away.</em></h2>
+              <h2 data-robot-target="tension-heading">Talent is everywhere.<br /><em>Opportunity shouldn’t feel far away.</em></h2>
             </Reveal>
             <Reveal className="tension-copy" delay={0.12}>
               <p>Too many learners are left with outdated theory, too little lab confidence, and the belief that a serious tech career begins only after leaving home.</p>
@@ -207,7 +210,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section solution">
+      <section className="section solution" id="solution" data-robot-section="solution">
         <div className="container split-layout">
           <div className="sticky-copy">
             <p className="section-index">02 / The turning point</p>
@@ -234,7 +237,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section programs" id="programs">
+      <section className="section programs" id="programs" data-robot-section="programs">
         <div className="container">
           <Reveal className="section-head">
             <div><p className="section-index">03 / The craft</p><h2>Choose your<br />way forward.</h2></div>
@@ -276,7 +279,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section journey" id="journey">
+      <section className="section journey" id="journey" data-robot-section="journey">
         <div className="container">
           <Reveal className="section-head">
             <div><p className="section-index">04 / The journey</p><h2>From unsure<br />to unstoppable.</h2></div>
@@ -299,7 +302,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section proof">
+      <section className="section proof" id="proof" data-robot-section="proof">
         <div className="container">
           <Reveal><p className="section-index">05 / Proof in motion</p><h2 className="proof-heading">Small-town access.<br /><span>Serious ambition.</span></h2></Reveal>
           <div className="metrics-grid">
@@ -311,7 +314,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section voices">
+      <section className="section voices" id="stories" data-robot-section="stories">
         <div className="container">
           <Reveal><p className="section-index">06 / Human stories</p></Reveal>
           <div className="leadership-grid">
@@ -353,7 +356,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section closing" id="contact">
+      <section className="section closing" id="contact" data-robot-section="contact">
         <div className="container">
           <Reveal><p className="section-index">07 / Your next chapter</p><h2>Let’s create<br /><em>your story.</em></h2></Reveal>
           <div className="contact-grid">
@@ -369,7 +372,7 @@ export default function HomePage() {
             <Reveal delay={0.12}>
               <form className="counseling-form" onSubmit={submitCounseling}>
                 <div className="form-kicker"><span>Free counseling request</span><span>01—03</span></div>
-                <label>Your name<input required name="name" placeholder="How should we address you?" /></label>
+                <label>Your name<input id="counseling-name" required name="name" placeholder="How should we address you?" /></label>
                 <label>Phone number<input required name="phone" type="tel" placeholder="+91" /></label>
                 <label>What are you interested in?
                   <select name="interest" defaultValue="">
@@ -386,7 +389,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <footer className="site-footer">
+      <footer className="site-footer" data-robot-section="footer">
         <div className="container footer-grid">
           <div className="brand footer-brand"><span className="brand-mark">CSC</span><span>Computer Education <small>Nambiyur</small></span></div>
           <p>Affordable, industry-relevant computer education for Nambiyur’s next generation.</p>
