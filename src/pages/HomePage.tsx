@@ -1,6 +1,5 @@
 import { FormEvent, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import {
-  ArrowDown,
   ArrowRight,
   Award,
   BookOpen,
@@ -14,7 +13,6 @@ import {
   Menu,
   MessageCircle,
   Phone,
-  Sparkles,
   Star,
   Target,
   Users,
@@ -23,7 +21,7 @@ import {
 import { AnimatePresence, motion, useInView } from 'motion/react'
 import { Link } from 'react-router'
 
-const RobotGuide = lazy(() => import('../components/robot/RobotGuide'))
+const PointCloudHero = lazy(() => import('../components/point-hero/PointCloudHero'))
 
 type Course = {
   code: string
@@ -125,6 +123,7 @@ function Metric({ value, label, suffix = '' }: { value: number; label: string; s
 export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [showNav, setShowNav] = useState(false)
   const featuredCourses = courses.filter((course) => ['HDFD', 'ADCA', 'CCA · TallyPrime'].includes(course.code))
 
   function submitCounseling(event: FormEvent<HTMLFormElement>) {
@@ -135,10 +134,20 @@ export default function HomePage() {
     window.open(`https://wa.me/917010633411?text=${message}`, '_blank', 'noopener,noreferrer')
   }
 
+  useEffect(() => {
+    const update = () => setShowNav(window.scrollY > window.innerHeight * .74)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+
   return (
     <main>
-      <Suspense fallback={null}><RobotGuide /></Suspense>
-      <header className="nav-wrap">
+      <header className={`nav-wrap ${showNav ? '' : 'nav-hidden'}`}>
         <nav className="nav-shell">
           <a href="#top" className="brand" aria-label="CSC Nambiyur home">
             <span className="brand-mark">CSC</span>
@@ -169,27 +178,7 @@ export default function HomePage() {
         </AnimatePresence>
       </header>
 
-      <section className="hero" id="top" data-robot-section="hero">
-        <div className="orbital" aria-hidden="true"><span /><span /></div>
-        <div className="hero-grain" />
-        <div className="container hero-content">
-          <motion.p className="eyebrow" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
-            <Sparkles size={14} /> Computer education, reimagined in Nambiyur
-          </motion.p>
-          <h1 aria-label="Your future in tech starts right here.">
-            {['Your future in tech', 'starts right here.'].map((line, index) => (
-              <span className={index === 1 ? 'gold-line' : ''} key={line}>
-                <motion.i initial={{ y: '105%' }} animate={{ y: 0 }} transition={{ duration: 0.9, delay: 0.25 + index * 0.18, ease: [0.22, 1, 0.36, 1] }}>{line}</motion.i>
-              </span>
-            ))}
-          </h1>
-          <motion.div className="hero-bottom" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.8 }}>
-            <p>Industry-relevant programming, data, accounting and office skills—taught through practical learning, right here in Nambiyur.</p>
-            <a className="primary-button" href="#story">Start Your Story <ArrowRight size={18} /></a>
-          </motion.div>
-        </div>
-        <a href="#story" className="scroll-cue"><span>Scroll to discover</span><ArrowDown size={16} /></a>
-      </section>
+      <Suspense fallback={<section className="point-hero" aria-label="Loading CSC Nambiyur experience" />}><PointCloudHero /></Suspense>
 
       <section className="section tension" id="story" data-robot-section="tension">
         <div className="container">
