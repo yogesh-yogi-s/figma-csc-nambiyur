@@ -27,7 +27,7 @@ export default function RobotGuide() {
   const [reaction, setReaction] = useState(0)
   const [webglLost, setWebglLost] = useState(() => !canUseWebGL())
   const [visible, setVisible] = useState(() => document.visibilityState === 'visible')
-  const [introPhase, setIntroPhase] = useState<'behind' | 'front' | 'settled'>(reducedMotion ? 'settled' : 'behind')
+  const [introPhase, setIntroPhase] = useState<'hidden' | 'peek' | 'charge' | 'leap' | 'settled'>(reducedMotion ? 'settled' : 'hidden')
   const scene = robotScenes[activeSection]
 
   useEffect(() => {
@@ -45,16 +45,25 @@ export default function RobotGuide() {
 
   useEffect(() => {
     if (reducedMotion) return setIntroPhase('settled')
-    const front = window.setTimeout(() => setIntroPhase('front'), 1100)
-    const settled = window.setTimeout(() => setIntroPhase('settled'), 2050)
-    return () => { window.clearTimeout(front); window.clearTimeout(settled) }
+    const peek = window.setTimeout(() => setIntroPhase('peek'), 280)
+    const charge = window.setTimeout(() => setIntroPhase('charge'), 1120)
+    const leap = window.setTimeout(() => setIntroPhase('leap'), 1880)
+    const settled = window.setTimeout(() => setIntroPhase('settled'), 3150)
+    return () => {
+      window.clearTimeout(peek)
+      window.clearTimeout(charge)
+      window.clearTimeout(leap)
+      window.clearTimeout(settled)
+    }
   }, [reducedMotion])
 
   useEffect(() => setHelperOpen(false), [activeSection])
 
   const position = useMemo(() => {
-    if (activeSection === 'hero' && introPhase === 'behind') return { x: mobile ? .62 : .59, y: mobile ? .45 : .43, scale: .58 }
-    if (activeSection === 'hero' && introPhase === 'front') return { x: mobile ? .69 : .66, y: mobile ? .54 : .52, scale: .86 }
+    if (activeSection === 'hero' && introPhase === 'hidden') return { x: .5, y: .47, scale: .18 }
+    if (activeSection === 'hero' && introPhase === 'peek') return { x: mobile ? .52 : .57, y: mobile ? .43 : .4, scale: .62 }
+    if (activeSection === 'hero' && introPhase === 'charge') return { x: mobile ? .57 : .61, y: mobile ? .44 : .41, scale: .74 }
+    if (activeSection === 'hero' && introPhase === 'leap') return { x: mobile ? .64 : .68, y: mobile ? .56 : .52, scale: 1.12 }
     let x = mobile ? scene.mobileX : scene.x
     let y = mobile ? scene.mobileY : scene.y
     if (activeSection === 'journey' && !mobile) x = .18 + sectionProgress * .62
@@ -66,7 +75,7 @@ export default function RobotGuide() {
       x += x > .5 ? -.028 : .028
       y -= .02
     }
-    return { x, y, scale: scene.scale * (mobile ? .76 : 1) }
+    return { x, y, scale: scene.scale * (mobile ? .9 : 1) }
   }, [activeSection, formActive, idle, introPhase, mobile, paused, reducedMotion, scene, sectionProgress])
 
   const togglePaused = () => {
@@ -90,13 +99,23 @@ export default function RobotGuide() {
   return (
     <>
       <motion.div
-        className={`nambi-guide ${activeSection === 'proof' ? 'on-gold' : ''} ${paused ? 'is-paused' : ''}`}
+        className={`nambi-guide intro-${introPhase} ${activeSection === 'proof' ? 'on-gold' : ''} ${paused ? 'is-paused' : ''}`}
         initial={false}
-        animate={{ left: `${position.x * 100}%`, top: `${position.y * 100}%`, scale: position.scale }}
-        transition={{ type: 'spring', stiffness: 95, damping: 20, mass: .8 }}
+        animate={{
+          left: `${position.x * 100}%`,
+          top: `${position.y * 100}%`,
+          scale: position.scale,
+          opacity: introPhase === 'hidden' ? 0 : 1,
+          rotate: introPhase === 'peek' ? -8 : introPhase === 'charge' ? 5 : introPhase === 'leap' ? -4 : 0,
+        }}
+        transition={introPhase === 'settled'
+          ? { type: 'spring', stiffness: 78, damping: 18, mass: .9 }
+          : { duration: introPhase === 'leap' ? .72 : .58, ease: [0.22, 1, 0.36, 1] }}
         transformTemplate={(_, generatedTransform) => `translate(-50%, -50%) ${generatedTransform}`}
-        style={{ zIndex: activeSection === 'hero' && introPhase === 'behind' ? 1 : 18 }}
+        style={{ zIndex: activeSection === 'hero' && ['hidden', 'peek', 'charge'].includes(introPhase) ? 1 : 45 }}
       >
+        {activeSection === 'hero' && introPhase !== 'settled' && <span className="nambi-cinematic-flare" aria-hidden="true" />}
+        {activeSection === 'hero' && introPhase === 'leap' && <span className="nambi-motion-trail" aria-hidden="true" />}
         <div className="nambi-canvas-wrap">
           {webglLost ? (
             <RobotFallback />
@@ -111,11 +130,12 @@ export default function RobotGuide() {
               reaction={reaction}
               mobile={mobile}
               visible={visible}
+              introPhase={introPhase}
               onContextLost={() => setWebglLost(true)}
             />
           )}
         </div>
-        <button className="nambi-hit-target" onClick={activateRobot} aria-label={`Ask Nambi. ${scene.helper}`} />
+        <button className="nambi-hit-target" disabled={introPhase !== 'settled'} onClick={activateRobot} aria-label={`Ask Nambi. ${scene.helper}`} />
         <AnimatePresence>
           {helperOpen && (
             <motion.div

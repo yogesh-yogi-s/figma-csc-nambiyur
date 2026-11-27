@@ -5,6 +5,7 @@
   transform: translate(-50%, -50%);
   transform-origin: center;
   pointer-events: none;
+  overflow: visible;
   filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .32));
   will-change: left, top, transform;
 }
@@ -12,6 +13,7 @@
 .nambi-canvas-wrap {
   position: absolute;
   inset: 0;
+  overflow: visible;
 }
 
 .nambi-canvas-wrap canvas {
@@ -32,6 +34,46 @@
   background: transparent;
   pointer-events: auto;
   cursor: pointer;
+}
+
+.nambi-hit-target:disabled { cursor: default; }
+
+.nambi-cinematic-flare {
+  position: absolute;
+  z-index: -1;
+  top: 46%;
+  left: 50%;
+  width: 190%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 158, 11, .24), rgba(245, 158, 11, .07) 34%, transparent 67%);
+  animation: nambi-flare 1.05s ease-in-out infinite alternate;
+}
+
+.nambi-motion-trail {
+  position: absolute;
+  z-index: -1;
+  top: 51%;
+  right: 63%;
+  width: 180px;
+  height: 42px;
+  transform: rotate(-18deg);
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(245, 158, 11, .08), rgba(245, 158, 11, .5));
+  filter: blur(7px);
+  animation: nambi-trail .72s ease-out both;
+}
+
+@keyframes nambi-flare {
+  from { transform: translate(-50%, -50%) scale(.82); opacity: .52; }
+  to { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+}
+
+@keyframes nambi-trail {
+  from { opacity: 0; transform: rotate(-18deg) scaleX(.2); }
+  35% { opacity: 1; }
+  to { opacity: 0; transform: rotate(-18deg) scaleX(1); }
 }
 
 .nambi-hit-target:focus-visible {
@@ -178,7 +220,7 @@
 .nambi-fallback-mouth { position: absolute; bottom: 25px; left: 53px; width: 24px; height: 3px; background: #f59e0b; }
 
 @media (max-width: 700px) {
-  .nambi-guide { width: 142px; height: 172px; }
+  .nambi-guide { width: 160px; height: 194px; }
   .nambi-helper { top: auto; right: 0 !important; bottom: 82%; left: auto !important; width: min(230px, calc(100vw - 32px)); }
   .nambi-doodle { display: none; }
 }

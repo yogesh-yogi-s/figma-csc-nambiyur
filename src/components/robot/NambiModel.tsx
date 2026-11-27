@@ -14,14 +14,15 @@ type Props = {
   pointer: React.MutableRefObject<{ x: number; y: number }>
   reaction: number
   mobile: boolean
+  introPhase: 'hidden' | 'peek' | 'charge' | 'leap' | 'settled'
 }
 
-const graphite = '#151517'
+const graphite = '#29292f'
 const dark = '#050506'
 const metal = '#d6d1c7'
 const amber = '#f59e0b'
 
-export default function NambiModel({ section, expression, idle, paused, reducedMotion, pointer, reaction, mobile }: Props) {
+export default function NambiModel({ section, expression, idle, paused, reducedMotion, pointer, reaction, mobile, introPhase }: Props) {
   const root = useRef<Group>(null)
   const head = useRef<Group>(null)
   const eyes = useRef<Group>(null)
@@ -56,6 +57,12 @@ export default function NambiModel({ section, expression, idle, paused, reducedM
     let leftTarget = 0.15
     let rightTarget = -0.15
     let headTilt = 0
+    if (section === 'hero' && introPhase !== 'settled') {
+      const cinematic = introPhase === 'peek' ? .35 : introPhase === 'charge' ? .8 : introPhase === 'leap' ? 1 : 0
+      leftTarget = 1.15 * cinematic
+      rightTarget = -1.15 * cinematic
+      headTilt = introPhase === 'peek' ? -.16 : introPhase === 'leap' ? .12 : 0
+    }
     if (section === 'tension') {
       leftTarget = 0.4
       rightTarget = -0.4
@@ -98,6 +105,14 @@ export default function NambiModel({ section, expression, idle, paused, reducedM
         <RoundedBox position={[0, 0.15, 0.43]} args={[1.18, 0.75, 0.08]} radius={0.13} smoothness={4}>
           <meshStandardMaterial color={dark} roughness={0.25} metalness={0.2} />
         </RoundedBox>
+        <mesh position={[-0.68, 0.1, 0]}>
+          <boxGeometry args={[0.045, 0.62, 0.7]} />
+          <meshStandardMaterial color={metal} metalness={0.8} roughness={0.25} />
+        </mesh>
+        <mesh position={[0.68, 0.1, 0]}>
+          <boxGeometry args={[0.045, 0.62, 0.7]} />
+          <meshStandardMaterial color={metal} metalness={0.8} roughness={0.25} />
+        </mesh>
         <NambiFace expression={expression} eyeGroup={eyes} darkMode={section === 'proof'} />
         <group ref={antenna} position={[0.28, 0.57, 0]}>
           <mesh position={[0, 0.18, 0]} rotation={[0, 0, -0.14]}>
