@@ -1,6 +1,7 @@
-import { FormEvent, lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { FormEvent, useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
+  ArrowDown,
   Award,
   BookOpen,
   Check,
@@ -14,14 +15,13 @@ import {
   MessageCircle,
   Phone,
   Star,
+  Sparkles,
   Target,
   Users,
   X,
 } from 'lucide-react'
-import { AnimatePresence, motion, useInView } from 'motion/react'
+import { AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { Link } from 'react-router'
-
-const PointCloudHero = lazy(() => import('../components/point-hero/PointCloudHero'))
 
 type Course = {
   code: string
@@ -78,16 +78,89 @@ const testimonials = [
 export const categories = ['All', 'Programming & IT', 'Full Stack', 'Data & AI', 'Accounting & Tally', 'Office & Design']
 
 function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const reducedMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const cameraY = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [0, 0, 0] : [58, 0, -34])
+  const cameraRotateX = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [0, 0, 0] : [5, 0, -2])
+  const cameraRotateY = useTransform(scrollYProgress, [0, 0.5, 1], reducedMotion ? [0, 0, 0] : [delay % 0.2 ? -1.4 : 1.4, 0, 0])
+
   return (
     <motion.div
+      ref={ref}
       className={className}
-      initial={{ opacity: 0, y: 32 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      style={{ y: cameraY, rotateX: cameraRotateX, rotateY: cameraRotateY, transformPerspective: 1200 }}
+      initial={{ opacity: 0, filter: 'blur(10px)', scale: 0.97 }}
+      whileInView={{ opacity: 1, filter: 'blur(0px)', scale: 1 }}
       viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.75, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.9, delay, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
     </motion.div>
+  )
+}
+
+function CinematicHero() {
+  const heroRef = useRef<HTMLElement>(null)
+  const reducedMotion = useReducedMotion()
+  const pointerX = useMotionValue(50)
+  const pointerY = useMotionValue(42)
+  const glowX = useSpring(pointerX, { stiffness: 45, damping: 18 })
+  const glowY = useSpring(pointerY, { stiffness: 45, damping: 18 })
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] })
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : -130])
+  const contentScale = useTransform(scrollYProgress, [0, 1], [1, reducedMotion ? 1 : 0.88])
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.72], [1, 0])
+  const orbitRotate = useTransform(scrollYProgress, [0, 1], [0, reducedMotion ? 0 : 72])
+  const orbitScale = useTransform(scrollYProgress, [0, 1], [1, reducedMotion ? 1 : 1.35])
+
+  return (
+    <section
+      ref={heroRef}
+      className="hero"
+      id="top"
+      data-robot-section="hero"
+      onPointerMove={(event) => {
+        if (reducedMotion) return
+        const bounds = event.currentTarget.getBoundingClientRect()
+        pointerX.set(((event.clientX - bounds.left) / bounds.width) * 100)
+        pointerY.set(((event.clientY - bounds.top) / bounds.height) * 100)
+      }}
+    >
+      <motion.div
+        className="hero-light"
+        aria-hidden="true"
+        style={{
+          background: useTransform(
+            [glowX, glowY],
+            ([x, y]) => `radial-gradient(circle at ${x}% ${y}%, rgba(245,158,11,.16), transparent 34%)`,
+          ),
+        }}
+      />
+      <div className="hero-grain" aria-hidden="true" />
+      <div className="star-field" aria-hidden="true">{Array.from({ length: 28 }, (_, index) => <i key={index} />)}</div>
+      <motion.div className="orbital" aria-hidden="true" style={{ rotate: orbitRotate, scale: orbitScale }}>
+        <span /><span />
+      </motion.div>
+      <motion.div className="container hero-content" style={{ y: contentY, scale: contentScale, opacity: contentOpacity }}>
+        <motion.p className="eyebrow" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .25, duration: .7 }}>
+          <Sparkles size={14} /> Computer education, reimagined in Nambiyur
+        </motion.p>
+        <h1>
+          <span><motion.i initial={{ y: '110%', rotate: 2 }} animate={{ y: 0, rotate: 0 }} transition={{ delay: .35, duration: 1, ease: [0.16, 1, 0.3, 1] }}>Your future in tech</motion.i></span>
+          <span className="gold-line"><motion.i initial={{ y: '110%', rotate: -2 }} animate={{ y: 0, rotate: 0 }} transition={{ delay: .5, duration: 1, ease: [0.16, 1, 0.3, 1] }}>starts right here.</motion.i></span>
+        </h1>
+        <motion.div className="hero-bottom" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .85, duration: .8 }}>
+          <p>Industry-relevant programming, data, accounting and office skills—taught through practical learning, right here in Nambiyur.</p>
+          <motion.a className="primary-button" href="#story" whileHover={{ y: -4, scale: 1.03 }} whileTap={{ scale: .97 }}>
+            Start Your Story <ArrowRight size={18} />
+          </motion.a>
+        </motion.div>
+      </motion.div>
+      <motion.a className="scroll-cue" href="#story" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.35 }}>
+        Scroll to discover <motion.span animate={reducedMotion ? {} : { y: [0, 6, 0] }} transition={{ duration: 1.6, repeat: Infinity }}><ArrowDown size={15} /></motion.span>
+      </motion.a>
+    </section>
   )
 }
 
@@ -123,7 +196,6 @@ function Metric({ value, label, suffix = '' }: { value: number; label: string; s
 export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [submitted, setSubmitted] = useState(false)
-  const [showNav, setShowNav] = useState(false)
   const featuredCourses = courses.filter((course) => ['HDFD', 'ADCA', 'CCA · TallyPrime'].includes(course.code))
 
   function submitCounseling(event: FormEvent<HTMLFormElement>) {
@@ -134,20 +206,9 @@ export default function HomePage() {
     window.open(`https://wa.me/917010633411?text=${message}`, '_blank', 'noopener,noreferrer')
   }
 
-  useEffect(() => {
-    const update = () => setShowNav(window.scrollY > window.innerHeight * .74)
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-    }
-  }, [])
-
   return (
     <main>
-      <header className={`nav-wrap ${showNav ? '' : 'nav-hidden'}`}>
+      <motion.header className="nav-wrap" initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .08, duration: .75, ease: [0.16, 1, 0.3, 1] }}>
         <nav className="nav-shell">
           <a href="#top" className="brand" aria-label="CSC Nambiyur home">
             <span className="brand-mark">CSC</span>
@@ -176,9 +237,9 @@ export default function HomePage() {
             </motion.div>
           )}
         </AnimatePresence>
-      </header>
+      </motion.header>
 
-      <Suspense fallback={<section className="point-hero" aria-label="Loading CSC Nambiyur experience" />}><PointCloudHero /></Suspense>
+      <CinematicHero />
 
       <section className="section tension" id="story" data-robot-section="tension">
         <div className="container">
