@@ -208,7 +208,7 @@ export default function HomePage() {
 
   return (
     <main>
-      <motion.header className="nav-wrap" initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .08, duration: .75, ease: [0.16, 1, 0.3, 1] }}>
+      <motion.header className="nav-wrap" initial={{ opacity: 0, x: '-50%', y: -30 }} animate={{ opacity: 1, x: '-50%', y: 0 }} transition={{ delay: .08, duration: .75, ease: [0.16, 1, 0.3, 1] }}>
         <nav className="nav-shell">
           <a href="#top" className="brand" aria-label="CSC Nambiyur home">
             <span className="brand-mark">CSC</span>
